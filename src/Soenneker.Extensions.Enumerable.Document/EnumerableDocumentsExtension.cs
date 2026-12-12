@@ -29,7 +29,24 @@ public static class EnumerableDocumentsExtension
         if (value is null)
             return [];
 
-        // Fast path: indexable lists
+        if (value is T[] array)
+        {
+            var result = new List<string>(array.Length);
+            foreach (T document in array)
+                result.Add(document.Id!);
+
+            return result;
+        }
+
+        if (value is List<T> documents)
+        {
+            var result = new List<string>(documents.Count);
+            foreach (T document in documents)
+                result.Add(document.Id!);
+
+            return result;
+        }
+
         if (value is IList<T> list)
         {
             var result = new List<string>(list.Count);
@@ -89,6 +106,28 @@ public static class EnumerableDocumentsExtension
     {
         if (entityEnumerable is null)
             return false;
+
+        if (entityEnumerable is T[] array)
+        {
+            foreach (T document in array)
+            {
+                if (document.Id == id)
+                    return true;
+            }
+
+            return false;
+        }
+
+        if (entityEnumerable is List<T> documents)
+        {
+            foreach (T document in documents)
+            {
+                if (document.Id == id)
+                    return true;
+            }
+
+            return false;
+        }
 
         if (entityEnumerable is IList<T> list)
         {
