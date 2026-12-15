@@ -51,7 +51,7 @@ public static class EnumerableDocumentsExtension
         {
             var result = new List<string>(list.Count);
             for (var i = 0; i < list.Count; i++)
-                result.Add(list[i].Id);
+                result.Add(list[i].Id ?? throw new System.InvalidOperationException("Document ID is required"));
 
             return result;
         }
@@ -60,7 +60,7 @@ public static class EnumerableDocumentsExtension
         {
             var result = new List<string>(roList.Count);
             for (var i = 0; i < roList.Count; i++)
-                result.Add(roList[i].Id);
+                result.Add(roList[i].Id ?? throw new System.InvalidOperationException("Document ID is required"));
 
             return result;
         }
@@ -84,7 +84,7 @@ public static class EnumerableDocumentsExtension
         var result2 = capacity > 0 ? new List<string>(capacity) : new List<string>();
 
         foreach (T doc in value)
-            result2.Add(doc.Id);
+            result2.Add(doc.Id ?? throw new System.InvalidOperationException("Document ID is required"));
 
         return result2;
     }
