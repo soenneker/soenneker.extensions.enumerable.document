@@ -65,6 +65,14 @@ public static class EnumerableDocumentsExtension
             return result;
         }
 
+        if (value is HashSet<T> set)
+        {
+            var result = new List<string>(set.Count);
+            foreach (T item in set)
+                result.Add(item.Id!);
+            return result;
+        }
+
         // Preallocate if we can get a count cheaply
         int capacity = 0;
 
@@ -156,6 +164,16 @@ public static class EnumerableDocumentsExtension
 
         if (entityEnumerable is IReadOnlyCollection<T> roCollection && roCollection.Count == 0)
             return false;
+
+        if (entityEnumerable is HashSet<T> set)
+        {
+            foreach (T item in set)
+            {
+                if (item.Id == id)
+                    return true;
+            }
+            return false;
+        }
 
         foreach (T item in entityEnumerable)
         {
