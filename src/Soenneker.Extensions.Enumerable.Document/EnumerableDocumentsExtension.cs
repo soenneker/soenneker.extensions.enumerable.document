@@ -73,28 +73,49 @@ public static class EnumerableDocumentsExtension
             return result;
         }
 
-        // Preallocate if we can get a count cheaply
-        int capacity = 0;
+        return ProjectRemaining(value);
 
-        if (value is ICollection<T> collection)
+        static List<string> ProjectRemaining(IEnumerable<T> value)
         {
-            capacity = collection.Count;
-        }
-        else if (value is IReadOnlyCollection<T> roCollection)
-        {
-            capacity = roCollection.Count;
-        }
-        else if (value.TryGetNonEnumeratedCount(out int count))
-        {
-            capacity = count;
-        }
+            if (value is Queue<T> queue && queue.GetType() == typeof(Queue<T>))
+            {
+                var result = new List<string>(queue.Count);
+                foreach (T item in queue)
+                    result.Add(item.Id!);
+                return result;
+            }
 
-        var result2 = capacity > 0 ? new List<string>(capacity) : new List<string>();
+            if (value is Stack<T> stack && stack.GetType() == typeof(Stack<T>))
+            {
+                var result = new List<string>(stack.Count);
+                foreach (T item in stack)
+                    result.Add(item.Id!);
+                return result;
+            }
 
-        foreach (T doc in value)
-            result2.Add(doc.Id);
+            // Preallocate if we can get a count cheaply
+            int capacity = 0;
 
-        return result2;
+            if (value is ICollection<T> collection)
+            {
+                capacity = collection.Count;
+            }
+            else if (value is IReadOnlyCollection<T> roCollection)
+            {
+                capacity = roCollection.Count;
+            }
+            else if (value.TryGetNonEnumeratedCount(out int count))
+            {
+                capacity = count;
+            }
+
+            var result2 = capacity > 0 ? new List<string>(capacity) : new List<string>();
+
+            foreach (T doc in value)
+                result2.Add(doc.Id);
+
+            return result2;
+        }
     }
 
     /// <summary>
@@ -175,12 +196,37 @@ public static class EnumerableDocumentsExtension
             return false;
         }
 
-        foreach (T item in entityEnumerable)
-        {
-            if (item.Id == id)
-                return true;
-        }
+        return ContainsIdRemaining(entityEnumerable, id);
 
-        return false;
+        static bool ContainsIdRemaining(IEnumerable<T> entityEnumerable, string id)
+        {
+            if (entityEnumerable is Queue<T> queue && queue.GetType() == typeof(Queue<T>))
+            {
+                foreach (T item in queue)
+                {
+                    if (item.Id == id)
+                        return true;
+                }
+                return false;
+            }
+
+            if (entityEnumerable is Stack<T> stack && stack.GetType() == typeof(Stack<T>))
+            {
+                foreach (T item in stack)
+                {
+                    if (item.Id == id)
+                        return true;
+                }
+                return false;
+            }
+
+            foreach (T item in entityEnumerable)
+            {
+                if (item.Id == id)
+                    return true;
+            }
+
+            return false;
+        }
     }
 }
